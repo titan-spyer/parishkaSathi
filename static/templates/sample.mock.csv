@@ -1,0 +1,3 @@
+title,subject,difficulty,duration_minutes,description,prompt,option_a,option_b,option_c,option_d,correct_option,explanation
+OS Basics Quiz,Operating Systems,Easy,10,"Core process scheduling and memory fundamentals.","Which scheduling algorithm can cause starvation for long processes?",Round Robin,FCFS,Shortest Job First,FIFO,C,"If shorter jobs arrive continuously, a long job may wait indefinitely."
+,,,,"","Which data structure is typically used for a FIFO ready queue?",Stack,Queue,Binary Tree,Graph,B,"A queue processes ready tasks in First-In, First-Out order."

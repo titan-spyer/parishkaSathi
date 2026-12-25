@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ mock_test.title }} — Exam Buddy Mock Test{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-top">
+      <div>
+        <span class="eyebrow">{{ mock_test.subject_name }} &middot; {{ mock_test.difficulty }} &middot; {{ mock_test.question_count }} Question{{ mock_test.question_count|pluralize }}</span>
+        <h1>{{ mock_test.title }}</h1>
+        <p>{{ mock_test.description|default:"Answer all questions before the timer ends. Your score and explanations appear immediately after submitting." }}</p>
+      </div>
+      <div class="runner-timer-box" id="runner-timer" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span id="runner-timer-text">{{ mock_test.duration_minutes }}:00</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-compact">
+  <div class="container runner-container">
+    <div class="runner-result" id="runner-result" hidden></div>
+
+    <div class="runner-questions" id="runner-questions"></div>
+
+    <div class="runner-actions" id="runner-actions">
+      <button type="button" class="btn btn-primary btn-lg" id="runner-submit-btn">Submit &amp; Check Answers</button>
+      <a href="{% url 'core:mock_tests' %}" class="btn btn-outline btn-lg">Back to Mock Tests</a>
+    </div>
+  </div>
+</section>
+
+{{ quiz_payload|json_script:"exam-buddy-quiz-data" }}
+{% endblock %}

@@ -1,0 +1,356 @@
+{% extends "core/admin_base.html" %}
+
+{% block title %}Admin Dashboard — Exam Buddy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-top">
+      <div>
+        <span class="eyebrow">Admin Operations &middot; Zero-DB Drive Backend</span>
+        <h1>Syllabus &amp; Content Console</h1>
+        <p>Monitor syllabus coverage, catch parser warnings, upload new notes/mock tests, and manage files in Google Drive.
+          {% if catalog.synced_at %}
+            <span class="sync-timestamp">Last synced: {{ catalog.synced_at }}</span>
+          {% endif %}
+        </p>
+      </div>
+      <div class="portal-head-actions">
+        <form method="post" action="{% url 'core:admin_refresh' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">Sync Now</button>
+        </form>
+        {% if drive_folder_url %}
+          <a href="{{ drive_folder_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Drive &nearr;</a>
+        {% endif %}
+        <a href="{% url 'core:format_guide' %}" class="btn btn-outline btn-sm">Format Guide</a>
+      </div>
+    </div>
+
+    <div class="portal-stats-row">
+      <div class="portal-stat-pill"><strong>{{ catalog.subjects|length }}</strong> Subjects</div>
+      <div class="portal-stat-pill"><strong>{{ catalog.total_units }}</strong> Sub-Units</div>
+      <div class="portal-stat-pill"><strong>{{ catalog.notes|length }}</strong> Study Files</div>
+      <div class="portal-stat-pill"><strong>{{ catalog.mock_tests|length }}</strong> Mock Tests</div>
+      {% if write_configured %}
+        <div class="portal-stat-pill is-ready">Write enabled ({{ write_mode|upper }})</div>
+      {% else %}
+        <div class="portal-stat-pill is-readonly">Read-only API key (add OAuth2/SA to upload)</div>
+      {% endif %}
+      <div class="portal-stat-pill">Lockout: {{ max_login_attempts }} tries / {{ lockout_minutes }}m</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-compact">
+  <div class="container portal-container">
+    {% if flash %}
+      <div class="alert-banner {% if flash.level == 'success' %}alert-success{% elif flash.level == 'warn' %}alert-warn{% else %}alert-error{% endif %}" role="status">
+        {{ flash.message }}
+      </div>
+    {% endif %}
+
+    {% if security_warnings %}
+      <div class="alert-banner alert-warn" role="status">
+        <strong>Security checklist before deploying:</strong>
+        <ul>
+          {% for sec_warn in security_warnings %}
+            <li>{{ sec_warn }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if catalog.error %}
+      <div class="alert-banner alert-error" role="alert">
+        <strong>Drive sync error:</strong> {{ catalog.error }}
+      </div>
+    {% endif %}
+
+    {% if catalog.warnings %}
+      <div class="alert-banner alert-warn" role="status">
+        <strong>Catalog &amp; Mock Test Parser Warnings ({{ catalog.warnings|length }}):</strong>
+        <ul>
+          {% for warning in catalog.warnings %}
+            <li>{{ warning }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if not write_configured %}
+      <div class="alert-banner alert-warn" role="status">
+        <strong>Enable direct uploads &amp; file management:</strong> Your current <code>GDRIVE_API_KEY</code> is strictly read-only. Add either:
+        <ul>
+          <li><strong>OAuth2 refresh token</strong> (recommended for personal Google Drive): <code>GDRIVE_OAUTH_CLIENT_ID</code>, <code>GDRIVE_OAUTH_CLIENT_SECRET</code>, and <code>GDRIVE_OAUTH_REFRESH_TOKEN</code> in <code>.env</code>.</li>
+          <li><strong>Service Account JSON</strong> (for Google Shared Drives / Workspace): <code>GDRIVE_SERVICE_ACCOUNT_FILE</code> or <code>GDRIVE_SERVICE_ACCOUNT_JSON</code> in <code>.env</code>, with the folder shared as <em>Editor</em>.</li>
+        </ul>
+        <p class="alert-footnote">Scope tip: <code>drive.file</code> only edits files uploaded by this app. To rename, replace, or trash files you uploaded manually in Google Drive, grant the broader <code>https://www.googleapis.com/auth/drive</code> scope.</p>
+      </div>
+    {% endif %}
+
+    <div class="portal-grid" id="upload-section">
+      <!-- Upload Notes / Files Card -->
+      <article class="portal-card portal-card-main">
+        <div class="portal-card-head">
+          <h2>Upload Notes or Mock Test Files</h2>
+          <span class="subject-ro">Max {{ max_upload_mb }} MB / file</span>
+        </div>
+
+        <form method="post" action="{% url 'core:admin_upload' %}" enctype="multipart/form-data" class="portal-form">
+          {% csrf_token %}
+
+          <div class="form-field">
+            <label for="upload-folder-select">Target Google Drive Folder</label>
+            <select id="upload-folder-select" name="folder_id" required>
+              <option value="">— Select subject or unit folder —</option>
+              {% if root_folder_id %}
+                <option value="{{ root_folder_id }}">Root Folder (Top Level)</option>
+              {% endif %}
+              {% for group in folder_groups %}
+                <optgroup label="{{ group.group_label }}">
+                  {% for opt in group.options %}
+                    <option value="{{ opt.id }}">{{ opt.label }}</option>
+                  {% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="upload-custom-name">Optional custom filename <span class="muted-small">(single file only)</span></label>
+            <input type="text" id="upload-custom-name" name="custom_name" placeholder="e.g. Cornea_Layers_Summary.pdf or anatomy_unit1.mock.json">
+          </div>
+
+          <div class="form-field">
+            <label for="upload-file-input">Select File(s)</label>
+            <div class="dropzone" id="upload-dropzone">
+              <input type="file" id="upload-file-input" name="files" multiple required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp">
+              <div class="dropzone-copy">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <strong>Click to choose files or drag &amp; drop here</strong>
+                <span>Allowed: {{ allowed_exts }} &middot; JSON/CSV mock tests are auto-validated before upload</span>
+              </div>
+              <ul class="dropzone-list" id="dropzone-file-list" hidden></ul>
+            </div>
+          </div>
+
+          <div class="portal-form-footer">
+            <button type="submit" class="btn btn-primary btn-lg" {% if not write_configured %}disabled{% endif %}>
+              Upload to Google Drive
+            </button>
+            <a href="{% url 'core:format_guide' %}" class="btn btn-ghost btn-sm">Mock test JSON/CSV schema &rarr;</a>
+          </div>
+        </form>
+      </article>
+
+      <!-- Create Folder Card -->
+      <article class="portal-card">
+        <div class="portal-card-head">
+          <h2>Create New Folder</h2>
+        </div>
+        <p class="portal-card-desc">Add a new subject folder at root or a new numbered unit folder (e.g. <code>05_Case_Studies</code>) inside any subject.</p>
+
+        <form method="post" action="{% url 'core:admin_create_folder' %}" class="portal-form">
+          {% csrf_token %}
+          <div class="form-field">
+            <label for="new-folder-parent">Parent Folder</label>
+            <select id="new-folder-parent" name="parent_folder_id" required>
+              {% if root_folder_id %}
+                <option value="{{ root_folder_id }}">Root Folder (New Subject)</option>
+              {% endif %}
+              {% for group in folder_groups %}
+                {% if group.options %}
+                  <option value="{{ group.options.0.id }}">{{ group.group_label }}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="new-folder-name">Folder Name</label>
+            <input type="text" id="new-folder-name" name="folder_name" required placeholder="e.g. 05_Revision_Notes or _mock_tests">
+          </div>
+
+          <button type="submit" class="btn btn-outline btn-block" {% if not write_configured %}disabled{% endif %}>
+            Create Folder in Drive
+          </button>
+        </form>
+      </article>
+    </div>
+
+    <!-- Syllabus Coverage Checklist -->
+    {% if catalog.subjects %}
+      <article class="portal-card" id="coverage-section">
+        <div class="portal-card-head">
+          <h2>Syllabus Coverage Checklist</h2>
+          <span class="muted-small">See which subjects still need notes or mock tests</span>
+        </div>
+        <div class="table-wrap">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Units</th>
+                <th>Study Files</th>
+                <th>Mock Tests</th>
+                <th>Status</th>
+                <th class="col-actions">Quick Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for subject in catalog.subjects %}
+                <tr>
+                  <td>
+                    <strong>{{ subject.icon_label }} &middot; {{ subject.name }}</strong>
+                  </td>
+                  <td class="muted-small">{{ subject.unit_count }}</td>
+                  <td>{{ subject.note_count }}</td>
+                  <td>{{ subject.test_count }}</td>
+                  <td>
+                    {% if subject.note_count > 0 and subject.test_count > 0 %}
+                      <span class="coverage-pill is-complete">Complete</span>
+                    {% elif subject.note_count > 0 %}
+                      <span class="coverage-pill is-partial">Needs mock test</span>
+                    {% else %}
+                      <span class="coverage-pill is-missing">Needs files</span>
+                    {% endif %}
+                  </td>
+                  <td class="col-actions">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost btn-sm" data-select-upload-folder="{{ subject.id }}">Upload here</button>
+                      {% if subject.drive_url %}
+                        <a href="{{ subject.drive_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Drive &nearr;</a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    {% endif %}
+
+    <!-- Existing Files Management Table -->
+    <article class="portal-card portal-table-card" id="files-section">
+      <div class="portal-card-head">
+        <h2>Uploaded Files &amp; Mock Tests</h2>
+        <span class="muted-small">{{ managed_files|length }} total item{{ managed_files|length|pluralize }}</span>
+      </div>
+
+      {% if managed_files %}
+        <div class="table-wrap">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Category</th>
+                <th>Subject</th>
+                <th>Location / Details</th>
+                <th>Type</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in managed_files %}
+                <tr>
+                  <td><strong>{{ item.title }}</strong></td>
+                  <td><span class="subject-ro">{{ item.category }}</span></td>
+                  <td>{{ item.subject_name }}</td>
+                  <td class="muted-small">{{ item.location }}</td>
+                  <td><span class="unit-code-pill">{{ item.file_type }}</span></td>
+                  <td class="col-actions">
+                    <div class="row-actions">
+                      {% if item.view_url %}
+                        <a href="{{ item.view_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Open</a>
+                      {% endif %}
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        data-open-rename
+                        data-file-id="{{ item.id }}"
+                        data-file-name="{{ item.raw_name }}"
+                        {% if not write_configured %}disabled{% endif %}
+                      >Rename</button>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        data-open-replace
+                        data-file-id="{{ item.id }}"
+                        data-file-name="{{ item.raw_name }}"
+                        {% if not write_configured %}disabled{% endif %}
+                      >Replace</button>
+                      <form method="post" action="{% url 'core:admin_delete_file' %}" onsubmit="return confirm('Move this file to Google Drive Trash?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="file_id" value="{{ item.id }}">
+                        <button type="submit" class="btn btn-danger-ghost btn-sm" {% if not write_configured %}disabled{% endif %}>Trash</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote muted-small">
+          Note: To rename, replace, or trash files uploaded <em>manually</em> in Google Drive (not by this app), your OAuth2 token needs the broader <code>https://www.googleapis.com/auth/drive</code> scope instead of <code>drive.file</code>.
+        </p>
+      {% else %}
+        <div class="portal-empty-inline">
+          <p>No study notes or mock test files have been uploaded yet (<code>README_notes.txt</code> syllabus files are preserved automatically and hidden from this list). Upload your first PDF or <code>.mock.json</code> above!</p>
+        </div>
+      {% endif %}
+    </article>
+  </div>
+</section>
+
+<!-- Rename File Dialog -->
+<dialog id="rename-dialog" class="portal-dialog" aria-labelledby="rename-dialog-title">
+  <form method="post" action="{% url 'core:admin_rename_file' %}" class="portal-form">
+    {% csrf_token %}
+    <input type="hidden" name="file_id" id="rename-file-id">
+    <div class="dialog-head">
+      <h3 id="rename-dialog-title">Rename File in Drive</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div class="form-field">
+      <label for="rename-new-name">New Filename</label>
+      <input type="text" id="rename-new-name" name="new_name" required>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline btn-sm" data-close-dialog>Cancel</button>
+      <button type="submit" class="btn btn-primary btn-sm">Save Name</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Replace File Dialog -->
+<dialog id="replace-dialog" class="portal-dialog" aria-labelledby="replace-dialog-title">
+  <form method="post" action="{% url 'core:admin_replace_file' %}" enctype="multipart/form-data" class="portal-form">
+    {% csrf_token %}
+    <input type="hidden" name="file_id" id="replace-file-id">
+    <div class="dialog-head">
+      <h3 id="replace-dialog-title">Replace File Content</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <p class="dialog-desc">Replaces the file contents in place while keeping the same Google Drive link. JSON/CSV mock tests are validated before uploading.</p>
+    <div class="form-field">
+      <label for="replace-keep-name">Filename to keep</label>
+      <input type="text" id="replace-keep-name" name="keep_name" required>
+    </div>
+    <div class="form-field">
+      <label for="replace-file-input">New File</label>
+      <input type="file" id="replace-file-input" name="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp">
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline btn-sm" data-close-dialog>Cancel</button>
+      <button type="submit" class="btn btn-primary btn-sm">Upload Replacement</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

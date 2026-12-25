@@ -1,0 +1,51 @@
+{% extends "core/admin_base.html" %}
+
+{% block title %}Admin Sign In — Exam Buddy Portal{% endblock %}
+
+{% block content %}
+<section class="section portal-auth-section">
+  <div class="container portal-auth-wrap">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="role-tag tag-admin">Restricted Access</span>
+        <h1>Admin Portal Sign In</h1>
+        <p>Sign in with your administrator credentials to upload notes, mock test files, and organize Google Drive folders.</p>
+      </div>
+
+      {% if not auth_configured %}
+        <div class="alert-banner alert-warn" role="status">
+          <strong>Setup required:</strong> Add <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> to your <code>.env</code> file to enable Admin Portal sign-in. Login stays locked until configured.
+        </div>
+      {% endif %}
+
+      {% if error %}
+        <div class="alert-banner alert-error" role="alert">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'core:admin_login' %}" class="portal-form">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="id_username">Username</label>
+          <input type="text" id="id_username" name="username" autocomplete="username" required {% if not auth_configured or lockout_remaining > 0 %}disabled{% endif %} placeholder="Enter admin username">
+        </div>
+
+        <div class="form-field">
+          <label for="id_password">Password</label>
+          <input type="password" id="id_password" name="password" autocomplete="current-password" required {% if not auth_configured or lockout_remaining > 0 %}disabled{% endif %} placeholder="Enter admin password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" {% if not auth_configured or lockout_remaining > 0 %}disabled{% endif %}>
+          {% if lockout_remaining > 0 %}Temporarily Locked{% else %}Sign In to Portal{% endif %}
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="{% url 'core:landing' %}">&larr; Back to Exam Buddy</a>
+        <a href="{% url 'core:format_guide' %}">Format Guide</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

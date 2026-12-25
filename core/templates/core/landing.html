@@ -1,0 +1,404 @@
+{% extends "core/base.html" %}
+
+{% block title %}Exam Buddy — {% if catalog.title and catalog.title != "Exam Buddy Syllabus" %}{{ catalog.title }}{% else %}Organized Study Notes &amp; Mock Tests{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="pill-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        {% if catalog.title and catalog.title != "Exam Buddy Syllabus" %}{{ catalog.title }}{% else %}Verified Study Hub &middot; Read-Only Access{% endif %}
+      </div>
+
+      <h1 class="hero-title">
+        Revise from <em>organized</em> notes. Practice with real mock tests.
+      </h1>
+
+      <p class="hero-subtitle">
+        Exam Buddy brings your entire syllabus together in one calm, distraction-free workspace. Browse unit-by-unit study notes and challenge yourself with timed mock tests featuring instant scoring and explanations.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="{% url 'core:notes' %}" class="btn btn-primary btn-lg">
+          Browse Notes Library
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a href="{% url 'core:mock_tests' %}" class="btn btn-outline btn-lg">
+          Start Mock Test
+        </a>
+      </div>
+
+      <ul class="hero-trust-list">
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          Unit-wise structured syllabus
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          Verified, clutter-free notes
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          Timed mock tests &amp; explanations
+        </li>
+      </ul>
+    </div>
+
+    <!-- Interactive Student Preview -->
+    <div class="hero-preview" aria-label="Interactive Exam Buddy study preview">
+      <div class="preview-window">
+        <div class="preview-topbar">
+          <div class="window-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="preview-tabs" role="tablist" aria-label="Preview mode">
+            <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" aria-controls="panel-notes" id="tab-notes" data-preview-tab="notes">
+              Study Notes
+            </button>
+            <button type="button" class="preview-tab" role="tab" aria-selected="false" aria-controls="panel-quiz" id="tab-quiz" data-preview-tab="quiz">
+              Practice Question
+            </button>
+          </div>
+          <span class="readonly-chip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Verified
+          </span>
+        </div>
+
+        <!-- Notes Preview Panel -->
+        <div class="preview-panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes">
+          <div class="preview-crumb">
+            <span>Syllabus</span>
+            <span class="crumb-sep">/</span>
+            <span>01 Ocular Anatomy</span>
+            <span class="crumb-sep">/</span>
+            <strong>Units</strong>
+          </div>
+
+          <div class="note-preview-list" role="list">
+            <button type="button" class="note-row is-selected" data-note-title="01 Orbit and Adnexa" data-note-meta="Unit 01 &middot; Syllabus Overview &amp; Notes" data-note-excerpt="Bony orbit walls, foramina, eyelids (layers, glands, blood/nerve supply), conjunctiva, and lacrimal apparatus.">
+              <span class="note-icon" aria-hidden="true">01</span>
+              <span class="note-info">
+                <span class="note-title">Orbit and Adnexa</span>
+                <span class="note-sub">Ocular Anatomy &middot; Unit 01</span>
+              </span>
+              <span class="note-lock">Ready</span>
+            </button>
+            <button type="button" class="note-row" data-note-title="02 Eyeball Coats" data-note-meta="Unit 02 &middot; Syllabus Overview &amp; Notes" data-note-excerpt="Cornea (dimensions, radii of curvature, 5 layers), sclera, limbus, uveal tract (iris, ciliary body, choroid), and retina (10 layers, macula, optic disc).">
+              <span class="note-icon" aria-hidden="true">02</span>
+              <span class="note-info">
+                <span class="note-title">Eyeball Coats</span>
+                <span class="note-sub">Ocular Anatomy &middot; Unit 02</span>
+              </span>
+              <span class="note-lock">Ready</span>
+            </button>
+            <button type="button" class="note-row" data-note-title="03 Refractive Media &amp; Chambers" data-note-meta="Unit 03 &middot; Syllabus Overview &amp; Notes" data-note-excerpt="Anterior and posterior chambers, angle of the anterior chamber, aqueous humor drainage, crystalline lens, and vitreous humor.">
+              <span class="note-icon" aria-hidden="true">03</span>
+              <span class="note-info">
+                <span class="note-title">Refractive Media &amp; Chambers</span>
+                <span class="note-sub">Ocular Anatomy &middot; Unit 03</span>
+              </span>
+              <span class="note-lock">Ready</span>
+            </button>
+          </div>
+
+          <div class="note-detail-box" id="note-detail-box">
+            <div class="note-detail-header">
+              <strong id="note-detail-title">01 Orbit and Adnexa</strong>
+              <span class="detail-pill">Read-Only</span>
+            </div>
+            <p class="note-detail-meta" id="note-detail-meta">Unit 01 &middot; Syllabus Overview &amp; Notes</p>
+            <p class="note-detail-excerpt" id="note-detail-excerpt">
+              Bony orbit walls, foramina, eyelids (layers, glands, blood/nerve supply), conjunctiva, and lacrimal apparatus.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Mock Test Preview Panel -->
+        <div class="preview-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+          <div class="quiz-header-bar">
+            <span class="quiz-label">SAMPLE QUESTION &middot; 01 / 01</span>
+            <span class="quiz-timer" aria-label="Sample timer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              29:45
+            </span>
+          </div>
+
+          <p class="quiz-question">
+            Through which structure does aqueous humor primarily drain from the anterior chamber angle?
+          </p>
+
+          <div class="quiz-options" id="sample-quiz-options" role="radiogroup" aria-label="Sample question options">
+            <button type="button" class="quiz-option" data-correct="false">
+              <span class="opt-key">A</span>
+              <span>Optic Disc</span>
+            </button>
+            <button type="button" class="quiz-option" data-correct="true">
+              <span class="opt-key">B</span>
+              <span>Trabecular Meshwork &amp; Canal of Schlemm</span>
+            </button>
+            <button type="button" class="quiz-option" data-correct="false">
+              <span class="opt-key">C</span>
+              <span>Nasolacrimal Duct</span>
+            </button>
+            <button type="button" class="quiz-option" data-correct="false">
+              <span class="opt-key">D</span>
+              <span>Fovea Centralis</span>
+            </button>
+          </div>
+
+          <div class="quiz-feedback" id="sample-quiz-feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
+
+      <div class="floating-note-card" aria-hidden="true">
+        <span class="float-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </span>
+        <div>
+          <strong>Distraction-free prep</strong>
+          <span>Verified notes &amp; tests</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Student Stats Strip -->
+<section class="stats-strip" aria-label="Syllabus highlights">
+  <div class="container stats-grid">
+    <div class="stat-item">
+      <span class="stat-value">
+        {% if total_subjects > 0 %}{{ total_subjects }}{% else %}8{% endif %}
+      </span>
+      <span class="stat-label">Core Subjects</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">
+        {% if total_units > 0 %}{{ total_units }}{% else %}28{% endif %}
+      </span>
+      <span class="stat-label">Organized Sub-Units</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">
+        {% if total_notes > 0 %}{{ total_notes }}{% else %}Curated{% endif %}
+      </span>
+      <span class="stat-label">
+        {% if total_notes > 0 %}Study Notes Available{% else %}Verified Study Library{% endif %}
+      </span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">
+        {% if total_tests > 0 %}{{ total_tests }}{% else %}Timed{% endif %}
+      </span>
+      <span class="stat-label">
+        {% if total_tests > 0 %}Ready Mock Tests{% else %}Practice Mock Tests{% endif %}
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- Subject Tracks Section -->
+<section class="section" id="subjects">
+  <div class="container">
+    <div class="section-header section-header-row">
+      <div>
+        <span class="eyebrow">Your Syllabus</span>
+        <h2>Explore subjects &amp; units</h2>
+        <p>Every topic is arranged in exam order with clear unit summaries so you always know what to revise next.</p>
+      </div>
+      <a href="{% url 'core:notes' %}" class="btn btn-ghost">Open Notes Library &rarr;</a>
+    </div>
+
+    <div class="subjects-grid">
+      {% if subjects %}
+        {% for subject in subjects %}
+          <a href="{% url 'core:notes' %}?subject={{ subject.slug }}" class="subject-card">
+            <div class="subject-top">
+              <span class="subject-badge">{{ subject.icon_label }}</span>
+              <span class="subject-ro">{{ subject.unit_count }} unit{{ subject.unit_count|pluralize }}</span>
+            </div>
+            <h3>{{ subject.name }}</h3>
+            <p>{{ subject.description|default:"Structured syllabus units, revision notes, and practice assessments."|truncatechars:120 }}</p>
+            <div class="subject-meta">
+              <span>{% if subject.note_count %}{{ subject.note_count }} note{{ subject.note_count|pluralize }}{% else %}Syllabus ready{% endif %}</span>
+              {% if subject.test_count > 0 %}
+                <span>&middot;</span>
+                <span>{{ subject.test_count }} mock test{{ subject.test_count|pluralize }}</span>
+              {% endif %}
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="subject-card">
+          <div class="subject-top"><span class="subject-badge">01</span><span class="subject-ro">Core Subject</span></div>
+          <h3>Ocular Anatomy &amp; Embryology</h3>
+          <p>Orbit, eyelids, eyeball coats, refractive media, extraocular muscles, and visual pathway.</p>
+          <div class="subject-meta"><span>Notes &amp; summaries</span></div>
+        </div>
+        <div class="subject-card">
+          <div class="subject-top"><span class="subject-badge">02</span><span class="subject-ro">Core Subject</span></div>
+          <h3>Ocular Physiology</h3>
+          <p>Photochemistry of vision, fluid dynamics, accommodation, and pupillary reflexes.</p>
+          <div class="subject-meta"><span>Notes &amp; summaries</span></div>
+        </div>
+        <div class="subject-card">
+          <div class="subject-top"><span class="subject-badge">03</span><span class="subject-ro">Core Subject</span></div>
+          <h3>Ocular Pharmacology</h3>
+          <p>Routes, formulations, diagnostic agents, and therapeutic drugs used in eye care.</p>
+          <div class="subject-meta"><span>Notes &amp; summaries</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="section section-tinted" id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Built for Learners</span>
+      <h2>Everything you need to prepare with clarity</h2>
+      <p>No noisy comment threads, duplicate uploads, or broken links&mdash;just verified syllabus material and focused exam practice.</p>
+    </div>
+
+    <div class="features-grid">
+      <article class="feature-card feature-card-wide">
+        <div class="feature-icon icon-emerald" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <h3>Clean Unit-by-Unit Notes</h3>
+        <p>Find every study sheet right under its exact subject and unit. Open PDFs and documents cleanly in read-only mode whenever you revise.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon icon-amber" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h3>Timed Mock Exams</h3>
+        <p>Practice under realistic countdown timers and immediately see your score and detailed answer explanations.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon icon-slate" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Always Trusted &amp; Uncluttered</h3>
+        <p>Only authorized faculty/admins can publish or update materials, keeping your syllabus accurate and free from spam.</p>
+      </article>
+
+      <article class="feature-card feature-card-wide">
+        <div class="feature-icon icon-emerald" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <h3>Instant Answer Review &amp; Retakes</h3>
+        <p>No sign-up needed to practice. Attempt any mock test as many times as you need to reinforce high-yield concepts before exam day.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">How It Works</span>
+      <h2>Three simple steps to exam readiness</h2>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3>Pick a subject</h3>
+        <p>Choose any syllabus module and jump directly into its numbered sub-units.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3>Read verified notes</h3>
+        <p>Review topic summaries and open curated study materials in distraction-free read-only mode.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h3>Test your recall</h3>
+        <p>Take timed mock tests, review your score, and read explanations for every question.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Student FAQ Section -->
+<section class="section section-tinted" id="faq">
+  <div class="container faq-container">
+    <div class="section-header">
+      <span class="eyebrow">Student FAQ</span>
+      <h2>Quick answers for learners</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>Do I need an account to read notes or take mock tests?</summary>
+        <p>No. All published syllabus notes and mock tests are open for students to read and practice right away in read-only mode.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Can I upload or edit notes here?</summary>
+        <p>No. To keep the syllabus accurate and organized, only authorized administrators can upload, edit, or remove study files and mock tests.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Can I retake mock tests to improve my score?</summary>
+        <p>Yes. You can attempt mock tests as many times as you like. Results and explanations are shown immediately after submitting.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>What if a unit doesn&rsquo;t have downloadable notes yet?</summary>
+        <p>You can still review the unit&rsquo;s syllabus topic summary right inside the Notes Library. New notes and mock tests appear automatically as soon as your admin publishes them.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom CTA Banner -->
+<section class="cta-section cta-spaced">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-copy">
+        <h2>Ready to start today&rsquo;s revision?</h2>
+        <p>Open your syllabus notes or take a timed mock test to check how prepared you are.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="{% url 'core:notes' %}" class="btn btn-light btn-lg">Browse Notes</a>
+        <a href="{% url 'core:mock_tests' %}" class="btn btn-outline-light btn-lg">Take a Mock Test</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

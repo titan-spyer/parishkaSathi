@@ -1,0 +1,8 @@
+# Required
+Django>=5.1,<6.1
+
+# Optional: only needed if your Google Drive root folder is PRIVATE
+# and shared with a Google Cloud Service Account (Viewer role).
+# Not required when using GDRIVE_API_KEY with a view-only shared folder.
+# google-auth>=2.35,<3.0
+# requests>=2.32,<3.0

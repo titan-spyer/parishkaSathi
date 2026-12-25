@@ -1,0 +1,112 @@
+{% extends "core/base.html" %}
+
+{% block title %}Notes &amp; Syllabus Library — Exam Buddy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-top">
+      <div>
+        <span class="eyebrow">{{ catalog.title|default:"Verified Syllabus" }}</span>
+        <h1>Syllabus &amp; Notes Library</h1>
+        <p>Browse structured subjects, sub-unit topic outlines, and read-only study materials curated for your exam preparation.</p>
+      </div>
+      <span class="readonly-chip readonly-chip-lg">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Verified &middot; Read-only
+      </span>
+    </div>
+
+    {% if subjects %}
+      <div class="filter-bar" role="navigation" aria-label="Filter notes by subject">
+        <a href="{% url 'core:notes' %}" class="filter-pill {% if not selected_slug %}is-active{% endif %}">All Subjects ({{ subjects|length }})</a>
+        {% for subject in subjects %}
+          <a href="{% url 'core:notes' %}?subject={{ subject.slug }}" class="filter-pill {% if selected_slug == subject.slug %}is-active{% endif %}">
+            {{ subject.icon_label }} &middot; {{ subject.name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-compact">
+  <div class="container">
+    {% if catalog.error %}
+      <div class="alert-banner alert-warn" role="status">
+        Notes are temporarily refreshing. Please check back in a moment.
+      </div>
+    {% endif %}
+
+    {% if display_subjects %}
+      <div class="subject-sections">
+        {% for subject in display_subjects %}
+          <section class="subject-block" id="{{ subject.slug }}">
+            <div class="subject-block-head">
+              <div class="subject-block-title">
+                <span class="subject-badge">{{ subject.icon_label }}</span>
+                <div>
+                  <h2>{{ subject.name }}</h2>
+                  <p class="muted-small">
+                    {{ subject.unit_count }} unit{{ subject.unit_count|pluralize }} &middot; {{ subject.note_count }} study file{{ subject.note_count|pluralize }}{% if subject.test_count %} &middot; {{ subject.test_count }} mock test{{ subject.test_count|pluralize }}{% endif %}
+                  </p>
+                </div>
+              </div>
+              {% if subject.test_count %}
+                <a href="{% url 'core:mock_tests' %}?subject={{ subject.slug }}" class="btn btn-outline btn-sm">Practice Mock Tests</a>
+              {% endif %}
+            </div>
+
+            {% if subject.units %}
+              <div class="units-grid">
+                {% for unit in subject.units %}
+                  <article class="unit-card">
+                    <div class="subject-top">
+                      <span class="unit-code-pill">Unit {{ unit.code }}</span>
+                      <span class="subject-ro">
+                        {% if unit.note_count %}{{ unit.note_count }} file{{ unit.note_count|pluralize }}{% else %}Outline{% endif %}
+                      </span>
+                    </div>
+                    <h3>{{ unit.name }}</h3>
+                    {% if unit.summary %}
+                      <p class="unit-summary">{{ unit.summary }}</p>
+                    {% endif %}
+
+                    {% if unit.notes %}
+                      <ul class="unit-file-list">
+                        {% for note in unit.notes %}
+                          <li>
+                            <a href="{{ note.view_url }}" target="_blank" rel="noopener" class="unit-file-link">
+                              <span class="unit-file-title">{{ note.title }}</span>
+                              <span class="unit-file-type">{{ note.file_type }} &nearr;</span>
+                            </a>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    {% else %}
+                      <div class="unit-empty-note">
+                        <span>Notes coming soon for this unit</span>
+                      </div>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </section>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>Study notes are being prepared</h2>
+        <p>Your organized syllabus and study materials will appear here as soon as they are published.</p>
+        <div class="empty-actions">
+          <a href="{% url 'core:mock_tests' %}" class="btn btn-primary">Explore Mock Tests</a>
+          <a href="{% url 'core:landing' %}" class="btn btn-outline">Back to Home</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Console — Exam Buddy{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header admin-header" id="site-header">
+    <div class="container nav-wrap">
+      <a href="{% url 'core:admin_portal' %}" class="brand" aria-label="Exam Buddy Admin Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#0F5C4D"/>
+            <path d="M18 8l8 3.5v6c0 5-3.4 9.5-8 11-4.6-1.5-8-6-8-11v-6L18 8z" fill="#FAF9F6" fill-opacity="0.95"/>
+            <path d="M14.5 18l2.5 2.5 4.8-5" stroke="#0F5C4D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Exam Buddy <span class="admin-badge-inline">Admin</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Admin navigation">
+        <a href="{% url 'core:admin_portal' %}">Dashboard</a>
+        <a href="{% url 'core:admin_portal' %}#upload-section">Upload</a>
+        <a href="{% url 'core:admin_portal' %}#coverage-section">Coverage</a>
+        <a href="{% url 'core:admin_portal' %}#files-section">Manage Files</a>
+        <a href="{% url 'core:format_guide' %}">Format Guide</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{% url 'core:landing' %}" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Student View &nearr;</a>
+        {% if admin_user %}
+          <form method="post" action="{% url 'core:admin_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Sign Out</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle admin menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <div class="container mobile-menu-inner">
+        <a href="{% url 'core:admin_portal' %}">Dashboard</a>
+        <a href="{% url 'core:admin_portal' %}#upload-section">Upload Notes &amp; Tests</a>
+        <a href="{% url 'core:admin_portal' %}#coverage-section">Syllabus Coverage</a>
+        <a href="{% url 'core:admin_portal' %}#files-section">Manage Files</a>
+        <a href="{% url 'core:format_guide' %}">Format &amp; Setup Guide</a>
+        <div class="mobile-menu-actions">
+          <a href="{% url 'core:landing' %}" class="btn btn-outline btn-block" target="_blank" rel="noopener">Open Student View</a>
+          {% if admin_user %}
+            <form method="post" action="{% url 'core:admin_logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-block">Sign Out</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="admin-footer">
+    <div class="container footer-bottom">
+      <p>Exam Buddy Admin Console &middot; Zero-DB Google Drive Management</p>
+      <p class="footer-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        {% if admin_user %}Signed in as {{ admin_user }}{% else %}Authentication required{% endif %}
+      </p>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

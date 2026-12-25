@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Exam Buddy — Organized Study Notes &amp; Mock Tests{% endblock %}</title>
+  <meta name="description" content="Exam Buddy helps you revise with organized, verified syllabus notes and timed mock tests in one distraction-free study space.">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-wrap">
+      <a href="{% url 'core:landing' %}" class="brand" aria-label="Exam Buddy Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#0F5C4D"/>
+            <path d="M9.5 11.5C9.5 10.67 10.17 10 11 10H16.2C17.19 10 18 10.81 18 11.8V25.5C18 24.67 17.33 24 16.5 24H11C10.17 24 9.5 23.33 9.5 22.5V11.5Z" fill="#FAF9F6" fill-opacity="0.96"/>
+            <path d="M26.5 11.5C26.5 10.67 25.83 10 25 10H19.8C18.81 10 18 10.81 18 11.8V25.5C18 24.67 18.67 24 19.5 24H25C25.83 24 26.5 23.33 26.5 22.5V11.5Z" fill="#DCECE8"/>
+            <circle cx="24.5" cy="24.5" r="5" fill="#D97706"/>
+            <path d="M22.4 24.5L23.8 25.9L26.7 23" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Exam Buddy</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Student navigation">
+        <a href="{% url 'core:landing' %}#subjects">Subjects</a>
+        <a href="{% url 'core:notes' %}">Notes Library</a>
+        <a href="{% url 'core:mock_tests' %}">Mock Tests</a>
+        <a href="{% url 'core:landing' %}#how-it-works">How It Works</a>
+        <a href="{% url 'core:landing' %}#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{% url 'core:mock_tests' %}" class="btn btn-outline btn-sm">Practice Tests</a>
+        <a href="{% url 'core:notes' %}" class="btn btn-primary btn-sm">Browse Notes</a>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <div class="container mobile-menu-inner">
+        <a href="{% url 'core:landing' %}#subjects">Subjects</a>
+        <a href="{% url 'core:notes' %}">Notes Library</a>
+        <a href="{% url 'core:mock_tests' %}">Mock Tests</a>
+        <a href="{% url 'core:landing' %}#how-it-works">How It Works</a>
+        <a href="{% url 'core:landing' %}#faq">FAQ</a>
+        <div class="mobile-menu-actions">
+          <a href="{% url 'core:notes' %}" class="btn btn-primary btn-block">Browse Notes</a>
+          <a href="{% url 'core:mock_tests' %}" class="btn btn-outline btn-block">Practice Mock Tests</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="{% url 'core:landing' %}" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="10" fill="#0F5C4D"/>
+                <path d="M9.5 11.5C9.5 10.67 10.17 10 11 10H16.2C17.19 10 18 10.81 18 11.8V25.5C18 24.67 17.33 24 16.5 24H11C10.17 24 9.5 23.33 9.5 22.5V11.5Z" fill="#FAF9F6" fill-opacity="0.96"/>
+                <path d="M26.5 11.5C26.5 10.67 25.83 10 25 10H19.8C18.81 10 18 10.81 18 11.8V25.5C18 24.67 18.67 24 19.5 24H25C25.83 24 26.5 23.33 26.5 22.5V11.5Z" fill="#DCECE8"/>
+                <circle cx="24.5" cy="24.5" r="5" fill="#D97706"/>
+                <path d="M22.4 24.5L23.8 25.9L26.7 23" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="brand-name">Exam Buddy</span>
+          </a>
+          <p class="footer-desc">
+            A calm, distraction-free study portal with verified syllabus notes and timed mock tests curated by your academic team.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Study</h3>
+          <ul>
+            <li><a href="{% url 'core:landing' %}#subjects">All Subjects</a></li>
+            <li><a href="{% url 'core:notes' %}">Notes Library</a></li>
+            <li><a href="{% url 'core:mock_tests' %}">Mock Tests</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Student Help</h3>
+          <ul>
+            <li><a href="{% url 'core:landing' %}#how-it-works">How It Works</a></li>
+            <li><a href="{% url 'core:landing' %}#features">Key Features</a></li>
+            <li><a href="{% url 'core:landing' %}#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Staff</h3>
+          <ul>
+            <li><a href="{% url 'core:admin_portal' %}">Admin Portal Sign In</a></li>
+          </ul>
+          <p class="footer-note">
+            Editing and uploading notes is restricted to authorized administrators.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; {% now "Y" %} Exam Buddy. Built for focused exam preparation.</p>
+        <p class="footer-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          Verified read-only study mode
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

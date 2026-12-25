@@ -1,0 +1,98 @@
+{% extends "core/admin_base.html" %}
+{% load static %}
+
+{% block title %}Google Drive &amp; Mock Test Format Guide — Exam Buddy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-top">
+      <div>
+        <span class="eyebrow">Admin Upload Reference</span>
+        <h1>Google Drive &amp; Mock Test Format Guide</h1>
+        <p>Follow this folder layout and file schema so Exam Buddy automatically organizes your syllabus notes and generates timed mock tests&mdash;with zero database required.</p>
+      </div>
+      <div class="guide-downloads">
+        <a href="{% static 'templates/sample.mock.json' %}" download class="btn btn-primary btn-sm">Download JSON Template</a>
+        <a href="{% static 'templates/sample.mock.csv' %}" download class="btn btn-outline btn-sm">Download CSV Template</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-compact">
+  <div class="container guide-stack">
+    <article class="guide-card">
+      <h2>1. Recommended Google Drive Folder Layout</h2>
+      <p>Share only this root folder with the app (either link-view + <code>GDRIVE_API_KEY</code>, or private + Service Account set to <strong>Viewer</strong>). Only Drive owners/editors can upload or change files.</p>
+      <pre class="code-block"><code>Exam Buddy/                          &larr; set its ID as GDRIVE_ROOT_FOLDER_ID
+├── Data Structures/                 &larr; becomes Subject "Data Structures"
+│   ├── Unit 1 - Arrays.pdf          &larr; becomes Note under "Unit 1"
+│   ├── Unit 2 - Binary Trees.pdf
+│   └── _mock_tests/                 &larr; optional subfolder for mock tests
+│       └── dsa_midterm.mock.json
+├── Operating Systems/
+│   ├── Unit 1 - Scheduling.pdf
+│   └── os_quiz.mock.csv             &larr; *.mock.csv works anywhere inside a subject
+└── _mock_tests/                     &larr; or keep all mock tests together here
+    └── general_aptitude.mock.json</code></pre>
+      <p class="muted-small">Tip: Naming notes as <code>Unit X - Title.pdf</code> automatically sets the unit label. Google Sheets containing <code>mock</code> in the filename (or placed in <code>_mock_tests/</code>) are automatically exported as CSV and parsed.</p>
+    </article>
+
+    <article class="guide-card">
+      <div class="guide-card-head">
+        <h2>2. JSON Format (<code>.mock.json</code>)</h2>
+        <a href="{% static 'templates/sample.mock.json' %}" download class="btn btn-outline btn-sm">Download sample.mock.json</a>
+      </div>
+      <p>Best when you want test metadata (title, subject, difficulty, duration, description) alongside questions and explanations.</p>
+      <pre class="code-block"><code>{
+  "title": "Data Structures Unit 1 Quiz",
+  "subject": "Data Structures",
+  "difficulty": "Moderate",
+  "duration_minutes": 15,
+  "description": "Quick timed check on arrays, hashing, and complexity.",
+  "questions": [
+    {
+      "prompt": "Which data structure guarantees O(1) average-case key lookup?",
+      "options": {
+        "A": "Singly Linked List",
+        "B": "Hash Table",
+        "C": "Binary Heap",
+        "D": "Sorted Array"
+      },
+      "correct_option": "B",
+      "explanation": "Direct key hashing maps keys to buckets in O(1) average time."
+    }
+  ]
+}</code></pre>
+    </article>
+
+    <article class="guide-card">
+      <div class="guide-card-head">
+        <h2>3. CSV / Google Sheets Format (<code>.mock.csv</code>)</h2>
+        <a href="{% static 'templates/sample.mock.csv' %}" download class="btn btn-outline btn-sm">Download sample.mock.csv</a>
+      </div>
+      <p>Easy to edit right inside Google Sheets or Excel. Export as CSV (or save as a Google Sheet inside <code>_mock_tests/</code>). Metadata columns (<code>title</code>, <code>subject</code>, <code>difficulty</code>, <code>duration_minutes</code>, <code>description</code>) only need to be filled on the first row.</p>
+      <pre class="code-block"><code>title,subject,difficulty,duration_minutes,prompt,option_a,option_b,option_c,option_d,correct_option,explanation
+OS Basics Quiz,Operating Systems,Easy,10,"Which scheduling algorithm can cause starvation?",Round Robin,FCFS,Shortest Job First,FIFO,C,"Long processes may wait indefinitely if short jobs keep arriving."</code></pre>
+    </article>
+
+    <article class="guide-card">
+      <h2>4. Environment Variables (<code>.env.example</code>)</h2>
+      <p>Set these on your host (Render, Railway, PythonAnywhere, Fly.io, or local shell). No database URL is required.</p>
+      <pre class="code-block"><code>GDRIVE_ROOT_FOLDER_ID=your_root_folder_id_here
+
+# Mode A (Easiest — folder shared as "Anyone with the link can view"):
+GDRIVE_API_KEY=your_google_drive_api_key
+
+# Mode B (Private folder — shared with service account email as Viewer):
+GDRIVE_SERVICE_ACCOUNT_FILE=path/to/service-account.json
+# or paste the raw JSON string:
+GDRIVE_SERVICE_ACCOUNT_JSON=
+
+# Optional cache lifetime in seconds (default 300 = 5 minutes)
+GDRIVE_CACHE_TTL=300</code></pre>
+    </article>
+  </div>
+</section>
+{% endblock %}

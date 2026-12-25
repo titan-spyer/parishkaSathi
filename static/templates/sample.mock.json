@@ -1,0 +1,31 @@
+{
+  "title": "Data Structures Unit 1 Quiz",
+  "subject": "Data Structures",
+  "difficulty": "Moderate",
+  "duration_minutes": 15,
+  "description": "Quick timed check on arrays, hashing, and Big-O complexity.",
+  "questions": [
+    {
+      "prompt": "Which data structure guarantees O(1) average-case key lookup?",
+      "options": {
+        "A": "Singly Linked List",
+        "B": "Hash Table",
+        "C": "Binary Heap",
+        "D": "Sorted Array"
+      },
+      "correct_option": "B",
+      "explanation": "Direct key hashing maps keys to buckets for O(1) average-case lookup."
+    },
+    {
+      "prompt": "What is the time complexity of binary search on a sorted array of n elements?",
+      "options": {
+        "A": "O(1)",
+        "B": "O(log n)",
+        "C": "O(n)",
+        "D": "O(n log n)"
+      },
+      "correct_option": "B",
+      "explanation": "Each comparison cuts the remaining search interval in half."
+    }
+  ]
+}

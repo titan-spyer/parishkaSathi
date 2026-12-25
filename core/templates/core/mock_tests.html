@@ -1,0 +1,73 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mock Tests — Exam Buddy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-top">
+      <div>
+        <span class="eyebrow">Exam Practice</span>
+        <h1>Timed Mock Tests</h1>
+        <p>Simulate real exam timing, test your recall subject by subject, and get instant scores with detailed explanations.</p>
+      </div>
+      <span class="readonly-chip readonly-chip-lg">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Instant Scoring &amp; Review
+      </span>
+    </div>
+
+    {% if subjects %}
+      <div class="filter-bar" role="navigation" aria-label="Filter mock tests by subject">
+        <a href="{% url 'core:mock_tests' %}" class="filter-pill {% if not selected_slug %}is-active{% endif %}">All Subjects</a>
+        {% for subject in subjects %}
+          <a href="{% url 'core:mock_tests' %}?subject={{ subject.slug }}" class="filter-pill {% if selected_slug == subject.slug %}is-active{% endif %}">
+            {{ subject.name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-compact">
+  <div class="container">
+    {% if catalog.error %}
+      <div class="alert-banner alert-warn" role="status">
+        Mock tests are temporarily refreshing. Please check back in a moment.
+      </div>
+    {% endif %}
+
+    {% if mock_tests %}
+      <div class="catalog-grid">
+        {% for test in mock_tests %}
+          <article class="catalog-card">
+            <div class="subject-top">
+              <span class="subject-badge">{{ test.icon_label }}</span>
+              <span class="subject-ro">{{ test.difficulty }}</span>
+            </div>
+            <h3>{{ test.title }}</h3>
+            <p>{{ test.description|default:"Timed multiple-choice practice test aligned to your syllabus."|truncatechars:130 }}</p>
+            <div class="catalog-footer">
+              <span class="muted-small">{{ test.duration_minutes }} min &middot; {{ test.question_count }} Qs</span>
+              <a href="{% url 'core:mock_test_runner' test.id %}" class="btn btn-primary btn-sm">Start Test</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>New mock tests coming soon</h2>
+        <p>Practice exams will appear here as soon as they are published by your faculty. In the meantime, revise your syllabus notes.</p>
+        <div class="empty-actions">
+          <a href="{% url 'core:notes' %}" class="btn btn-primary">Browse Notes Library</a>
+          <a href="{% url 'core:landing' %}" class="btn btn-outline">Back to Home</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
